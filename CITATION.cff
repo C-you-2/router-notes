@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use or build on this idea, please cite it."
+title: "Router Notes: conditional, hot-swappable router steering for Mixture-of-Experts language models"
+type: software
+authors:
+  - family-names: Meijer
+    given-names: Steffen
+date-released: 2026-12-06
+license: MIT
+keywords:
+  - mixture-of-experts
+  - router steering
+  - LoRA
+  - llama.cpp

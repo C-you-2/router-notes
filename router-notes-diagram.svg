@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 760" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e6fc2"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555b66"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b8860b"/></marker>
+    <marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2368a"/></marker>
+  </defs>
+  <rect width="1100" height="760" fill="#ffffff"/>
+  <text x="550" y="34" text-anchor="middle" font-size="22" font-weight="bold" fill="#1d1f24">Router Notes: conditional, hot-swappable router steering in an MoE transformer</text>
+  <text x="550" y="58" text-anchor="middle" font-size="14" fill="#5d6372">Gemma 4 26B-A4B · 30 layers · d_model = 2816 · 128 experts, top-8 · rules = rank-1 LoRAs on ffn_gate_inp</text>
+
+  <!-- residual stream -->
+  <line x1="150" y1="700" x2="150" y2="96" stroke="#2e6fc2" stroke-width="14" opacity="0.18"/>
+  <line x1="150" y1="695" x2="150" y2="104" stroke="#2e6fc2" stroke-width="3" marker-end="url(#b)"/>
+  <text x="150" y="88" text-anchor="middle" font-size="13" font-weight="bold" fill="#2e6fc2">unembedding (tied) → logits</text>
+  <text x="150" y="725" text-anchor="middle" font-size="13" font-weight="bold" fill="#2e6fc2">token → embedding</text>
+  <text x="128" y="400" font-size="13" font-weight="bold" fill="#2e6fc2" transform="rotate(-90 128 400)">residual stream h (2816)</text>
+
+  <!-- layer box -->
+  <rect x="190" y="150" width="560" height="510" rx="16" fill="#f7f5f0" stroke="#c9c2b2" stroke-width="2"/>
+  <text x="208" y="176" font-size="16" font-weight="bold" fill="#1d1f24">Layer ℓ  (×30)</text>
+
+  <!-- attention -->
+  <rect x="205" y="585" width="160" height="58" rx="10" fill="#fff" stroke="#555b66" stroke-width="2"/>
+  <text x="285" y="609" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d1f24">Self-attention</text>
+  <text x="285" y="629" text-anchor="middle" font-size="12" fill="#5d6372">16 heads · KV-cache</text>
+  <line x1="150" y1="655" x2="203" y2="630" stroke="#555b66" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="205" y1="598" x2="156" y2="565" stroke="#555b66" stroke-width="2" marker-end="url(#g)"/>
+  <text x="160" y="548" font-size="13" fill="#555b66">+</text>
+
+  <!-- norm + router -->
+  <rect x="230" y="455" width="110" height="44" rx="8" fill="#fff" stroke="#555b66" stroke-width="1.5"/>
+  <text x="285" y="482" text-anchor="middle" font-size="13" fill="#1d1f24">RMSNorm → x</text>
+  <line x1="150" y1="520" x2="228" y2="482" stroke="#555b66" stroke-width="2" marker-end="url(#g)"/>
+
+  <rect x="380" y="440" width="190" height="74" rx="10" fill="#fff" stroke="#7a4fb5" stroke-width="2.5"/>
+  <text x="475" y="465" text-anchor="middle" font-size="15" font-weight="bold" fill="#7a4fb5">Router  W_r</text>
+  <text x="475" y="484" text-anchor="middle" font-size="12" fill="#1d1f24">z = W_r x  (128 logits)</text>
+  <text x="475" y="502" text-anchor="middle" font-size="12" fill="#5d6372">128×2816, kept in F32</text>
+  <line x1="340" y1="477" x2="378" y2="477" stroke="#555b66" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- router notes on the router -->
+  <rect x="380" y="530" width="350" height="96" rx="10" fill="#fff8e1" stroke="#b8860b" stroke-width="2.5"/>
+  <text x="396" y="554" font-size="14" font-weight="bold" fill="#8a6408">★ Router Note i  (rank-1 LoRA on W_r)</text>
+  <text x="396" y="576" font-size="13" fill="#1d1f24">ΔW_r = s_i · e_k d_iᵀ   ⇒   z_k += s_i · (x · d_i)</text>
+  <text x="396" y="596" font-size="12" fill="#5d6372">d_i: concept direction (contrastive mean / LDA)</text>
+  <text x="396" y="614" font-size="12" fill="#5d6372">gated by the input itself: x·d ≈ 0 → no effect</text>
+  <line x1="475" y1="530" x2="475" y2="516" stroke="#b8860b" stroke-width="2.5" marker-end="url(#o)"/>
+
+  <!-- top-k + experts -->
+  <rect x="380" y="350" width="190" height="56" rx="10" fill="#fff" stroke="#7a4fb5" stroke-width="2"/>
+  <text x="475" y="374" text-anchor="middle" font-size="14" font-weight="bold" fill="#7a4fb5">top-8 + softmax</text>
+  <text x="475" y="393" text-anchor="middle" font-size="12" fill="#5d6372">selection and gate weights</text>
+  <line x1="475" y1="440" x2="475" y2="408" stroke="#7a4fb5" stroke-width="2" marker-end="url(#g)"/>
+
+  <rect x="230" y="200" width="490" height="120" rx="10" fill="#fff" stroke="#7a4fb5" stroke-width="2"/>
+  <text x="248" y="224" font-size="14" font-weight="bold" fill="#7a4fb5">Experts E₁ … E₁₂₈  (704 hidden each)</text>
+  <g>
+    <rect x="248" y="236" width="24" height="24" rx="4" fill="#7a4fb5"/><rect x="276" y="236" width="24" height="24" rx="4" fill="#e7def3"/><rect x="304" y="236" width="24" height="24" rx="4" fill="#e7def3"/><rect x="332" y="236" width="24" height="24" rx="4" fill="#7a4fb5"/><rect x="360" y="236" width="24" height="24" rx="4" fill="#e7def3"/><rect x="388" y="236" width="24" height="24" rx="4" fill="#7a4fb5"/><rect x="416" y="236" width="24" height="24" rx="4" fill="#e7def3"/><rect x="444" y="236" width="24" height="24" rx="4" fill="#e7def3"/><rect x="472" y="236" width="24" height="24" rx="4" fill="#7a4fb5"/><rect x="500" y="236" width="24" height="24" rx="4" fill="#e7def3"/><rect x="528" y="236" width="24" height="24" rx="4" fill="#7a4fb5"/><rect x="556" y="236" width="24" height="24" rx="4" fill="#e7def3"/><rect x="584" y="236" width="24" height="24" rx="4" fill="#e7def3"/><rect x="612" y="236" width="24" height="24" rx="4" fill="#7a4fb5"/><rect x="640" y="236" width="24" height="24" rx="4" fill="#e7def3"/><rect x="668" y="236" width="24" height="24" rx="4" fill="#7a4fb5"/>
+  </g>
+  <rect x="528" y="232" width="24" height="32" rx="5" fill="none" stroke="#b8860b" stroke-width="3"/>
+  <text x="248" y="284" font-size="12" fill="#1d1f24">Σ gᵢ Eᵢ(x) over the 8 selected  +  dense MLP (always on, 2112 hidden)</text>
+  <text x="248" y="304" font-size="12" fill="#8a6408">gold outline: expert k pushed into / out of the top-8 by the note</text>
+  <line x1="475" y1="350" x2="475" y2="322" stroke="#7a4fb5" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="230" y1="260" x2="156" y2="240" stroke="#555b66" stroke-width="2" marker-end="url(#g)"/>
+  <text x="160" y="228" font-size="13" fill="#555b66">+</text>
+
+  <!-- controller -->
+  <rect x="800" y="200" width="270" height="250" rx="14" fill="#fdf0f7" stroke="#c2368a" stroke-width="2.5" stroke-dasharray="8 5"/>
+  <text x="935" y="228" text-anchor="middle" font-size="15" font-weight="bold" fill="#c2368a">Self-steering controller</text>
+  <text x="935" y="246" text-anchor="middle" font-size="12" fill="#c2368a">(Aelyra · next step)</text>
+  <text x="816" y="276" font-size="12" fill="#1d1f24">1. read probes on her own</text>
+  <text x="816" y="293" font-size="12" fill="#1d1f24">   residual stream: pⱼ = h · uⱼ</text>
+  <text x="816" y="313" font-size="12" fill="#1d1f24">2. map to scales sᵢ (capped,</text>
+  <text x="816" y="330" font-size="12" fill="#1d1f24">   smoothed per message)</text>
+  <text x="816" y="350" font-size="12" fill="#1d1f24">3. POST /lora-adapters</text>
+  <text x="816" y="367" font-size="12" fill="#1d1f24">   [{id: i, scale: sᵢ}, …]</text>
+  <text x="816" y="395" font-size="12" fill="#5d6372">alternative: she emits a hidden</text>
+  <text x="816" y="412" font-size="12" fill="#5d6372">tag, e.g. [comfort 3 · flirt 0],</text>
+  <text x="816" y="429" font-size="12" fill="#5d6372">learned via a small LoRA</text>
+  <path d="M156,130 C420,110 760,120 840,198" fill="none" stroke="#c2368a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#m)"/>
+  <text x="470" y="118" font-size="12" fill="#c2368a">reads h (probes)</text>
+  <path d="M800,420 C765,460 760,560 734,580" fill="none" stroke="#c2368a" stroke-width="2.5" marker-end="url(#m)"/>
+  <text x="700" y="470" font-size="12" font-weight="bold" fill="#c2368a">sets sᵢ live</text>
+
+  <!-- facts -->
+  <rect x="800" y="480" width="270" height="180" rx="12" fill="#f2f7f3" stroke="#3a8a55" stroke-width="1.5"/>
+  <text x="816" y="504" font-size="13" font-weight="bold" fill="#2f6e44">Measured in llama.cpp</text>
+  <text x="816" y="526" font-size="12" fill="#1d1f24">• LoRA on ffn_gate_inp is applied</text>
+  <text x="816" y="544" font-size="12" fill="#1d1f24">  (build_lora_mm)</text>
+  <text x="816" y="564" font-size="12" fill="#1d1f24">• global scale change: KV kept,</text>
+  <text x="816" y="582" font-size="12" fill="#1d1f24">  ~0.1 s, decode 50 tok/s unchanged</text>
+  <text x="816" y="602" font-size="12" fill="#1d1f24">• per-request lora field clears KV</text>
+  <text x="816" y="622" font-size="12" fill="#1d1f24">• conditional: on-topic shift 40%,</text>
+  <text x="816" y="640" font-size="12" fill="#1d1f24">  off-topic 11% (scale 3, live)</text>
+</svg>
